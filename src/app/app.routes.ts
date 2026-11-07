@@ -5,12 +5,14 @@ import { LouagisteComponent } from './components/pages/louagiste-component/louag
 import { PlanningComponent } from './components/pages/planning-component/planning-component';
 import { StationComponent } from './components/pages/station-component/station-component';
 import { LoginComponent } from './components/pages/login-component/login-component';
+import { authGuard } from './gaurds/auth-guard';
 
 export const routes: Routes = [
       {path: 'login',component: LoginComponent},
       {
     path: '',
     component: SidebarLayout,
+    canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'lignes', pathMatch: 'full' },
       { path: 'lignes', component: LigneComponent },

@@ -1,37 +1,37 @@
-
 <div class="app-layout">
   <aside class="sidebar">
     <div class="brand">louage</div>
 
     <nav class="navigation">
-      <a
-        routerLink="/lignes"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page">
-        
+      <a routerLink="/lignes" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span>Lignes de transport</span>
       </a>
-
-      <a
-        routerLink="/louagistes"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page">
-        
+      <a routerLink="/louagistes" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span>Louagistes</span>
       </a>
-
-      <a
-        routerLink="/plannings"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page">
-        
+      <a routerLink="/plannings" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span>Plannings</span>
       </a>
       <a routerLink="/stations" routerLinkActive="active" ariaCurrentWhenActive="page">
-        
         <span>Stations</span>
       </a>
     </nav>
+
+    <div class="sidebar-user">
+      <div class="user-row">
+        <div class="user-avatar">
+          {{ auth.user?.prenom?.[0] }}{{ auth.user?.nom?.[0] }}
+        </div>
+        <div class="user-info">
+          <strong>{{ auth.user?.prenom }} {{ auth.user?.nom }}</strong>
+          <small>Administrateur</small>
+        </div>
+      </div>
+
+      <button type="button" class="logout-button" (click)="logout()" title="Se déconnecter">
+        <span class="logout-text">Déconnexion</span>
+      </button>
+    </div>
   </aside>
 
   <main class="main-content">
@@ -44,4 +44,3 @@
     </section>
   </main>
 </div>
-

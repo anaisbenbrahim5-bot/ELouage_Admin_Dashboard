@@ -17,6 +17,7 @@
           id="email"
           type="email"
           name="email"
+           [(ngModel)]="email"
           placeholder="admin@exemple.com"
           autocomplete="username"
           required
@@ -30,6 +31,7 @@
             id="password"
             [type]="showPassword ? 'text' : 'password'"
             name="password"
+            [(ngModel)]="motDePasse"
             placeholder="••••••••"
             autocomplete="current-password"
             required

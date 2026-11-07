@@ -1,4 +1,3 @@
-
 :host {
   display: block;
   min-height: 100vh;
@@ -18,6 +17,8 @@
   padding: 28px 16px;
   box-sizing: border-box;
   z-index: 10;
+  display: flex;               /* added */
+  flex-direction: column;      /* added */
 }
 
 .brand {
@@ -56,12 +57,82 @@
   font-weight: 600;
 }
 
-.nav-icon {
-  width: 22px;
-  text-align: center;
-  font-size: 19px;
+/* ===== User block (bottom of sidebar) ===== */
+.sidebar-user {
+  margin-top: auto;            /* pushes it to the bottom */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #eeeeee;
 }
 
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.user-avatar {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e3f2fd;
+  color: #1565c0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.user-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  color: #212121;
+}
+
+.user-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-info small {
+  color: #757575;
+  font-size: 11px;
+}
+
+.logout-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #eeeeee;
+  color: #212121;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.logout-button:hover {
+  background: #ffebee;
+  color: #c62828;
+}
+
+/* ===== Main content ===== */
 .main-content {
   margin-left: 220px;
   min-height: 100vh;
@@ -82,6 +153,7 @@
   padding: 30px;
 }
 
+/* ===== Mobile ===== */
 @media (max-width: 700px) {
   .sidebar {
     width: 65px;
@@ -104,6 +176,21 @@
 
   .navigation a span:last-child {
     display: none;
+  }
+
+  /* keep the avatar and an icon-only logout button */
+  .user-row {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .user-info,
+  .logout-text {
+    display: none;
+  }
+
+  .logout-button {
+    padding: 10px 0;
   }
 
   .main-content {
