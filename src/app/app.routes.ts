@@ -4,8 +4,10 @@ import { SidebarLayout } from './components/layouts/sidebar-layout/sidebar-layou
 import { LouagisteComponent } from './components/pages/louagiste-component/louagiste-component';
 import { PlanningComponent } from './components/pages/planning-component/planning-component';
 import { StationComponent } from './components/pages/station-component/station-component';
+import { LoginComponent } from './components/pages/login-component/login-component';
 
 export const routes: Routes = [
+      {path: 'login',component: LoginComponent},
       {
     path: '',
     component: SidebarLayout,
