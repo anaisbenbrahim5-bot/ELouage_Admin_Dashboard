@@ -98,12 +98,11 @@ export class LouagisteComponent implements OnInit, OnDestroy {
     return labels[t] ?? t;
   }
 
-  ligneLabel(l: any) {
-    // adjust to the real fields of your Ligne model
-    return l.villeDepart && l.villeDestination
-      ? `${l.villeDepart} → ${l.villeDestination}`
-      : l.villeDestination ?? `Ligne ${l.id}`;
-  }
+  ligneLabel(l: Ligne) {
+  const depart = l.stationDepart?.ville;
+  const arrivee = l.villeDestination ?? l.stationArrivee?.ville;
+  return depart && arrivee ? `${depart} → ${arrivee}` : `Ligne ${l.id}`;
+}
 
   // ---------- detail ----------
   openDemande(d: any) {
