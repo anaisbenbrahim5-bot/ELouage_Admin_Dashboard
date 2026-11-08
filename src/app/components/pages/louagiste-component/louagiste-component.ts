@@ -15,6 +15,7 @@ export class LouagisteComponent implements OnInit, OnDestroy {
   private ligneService = inject(LigneService);
   private sanitizer = inject(DomSanitizer);
   private cdr = inject(ChangeDetectorRef);
+
   demandes: any[] = [];
   lignes: Ligne[] = [];
   statusFilter = 'all';
@@ -34,8 +35,14 @@ export class LouagisteComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.charger();
     this.ligneService.getLignes().subscribe({
-      next: l => { this.lignes = l; this.cdr.markForCheck(); },
-      error: () => { this.errorMessage = 'Impossible de charger les lignes.'; this.cdr.markForCheck(); },
+      next: l => {
+        this.lignes = l;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Impossible de charger les lignes.';
+        this.cdr.detectChanges();
+      },
     });
   }
 
@@ -59,10 +66,15 @@ export class LouagisteComponent implements OnInit, OnDestroy {
   charger() {
     this.loading = true;
     this.api.lister().subscribe({
-      next: d => { this.demandes = d; this.loading = false; },
+      next: d => {
+        this.demandes = d;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
       error: () => {
         this.errorMessage = 'Impossible de charger les demandes.';
         this.loading = false;
+        this.cdr.detectChanges();
       },
     });
   }
@@ -98,7 +110,7 @@ export class LouagisteComponent implements OnInit, OnDestroy {
     this.selected = d;
     this.successMessage = '';
     this.errorMessage = '';
-    this.selectedLignes = [...(d.lignesAutorisees ?? [])]; // pre-ticked if already validated
+    this.selectedLignes = [...(d.lignesAutorisees ?? [])]; 
     this.selectedDoc = null;
     this.libererApercu();
     const docs = d.documents ?? [];
@@ -118,8 +130,12 @@ export class LouagisteComponent implements OnInit, OnDestroy {
       next: blob => {
         this.rawUrl = URL.createObjectURL(blob);
         this.previewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawUrl);
+        this.cdr.detectChanges();
       },
-      error: () => (this.errorMessage = "Impossible d'afficher ce document."),
+      error: () => {
+        this.errorMessage = "Impossible d'afficher ce document.";
+        this.cdr.detectChanges();
+      },
     });
   }
 
@@ -135,7 +151,7 @@ export class LouagisteComponent implements OnInit, OnDestroy {
   }
 
   toggleLigne(id: number) {
-    if (this.selected?.statut !== 'EN_ATTENTE') return; // read-only once validated
+    if (this.selected?.statut !== 'EN_ATTENTE') return;
     this.selectedLignes = this.isChecked(id)
       ? this.selectedLignes.filter(x => x !== id)
       : [...this.selectedLignes, id];
@@ -153,11 +169,13 @@ export class LouagisteComponent implements OnInit, OnDestroy {
         this.successMessage = `${nom} est validé et autorisé sur ${count} ligne(s).`;
         this.saving = false;
         this.closeDemande();
-        this.charger();
+        this.charger(); 
+        this.cdr.detectChanges();
       },
       error: err => {
         this.errorMessage = err.error?.message ?? 'La validation a échoué.';
         this.saving = false;
+        this.cdr.detectChanges();
       },
     });
   }
