@@ -3,9 +3,11 @@ import { LouagisteService } from '../../../services/louagiste-service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LigneService } from '../../../services/ligne-service';
 import { Ligne } from '../../../models/ligne';
+import { CompteService } from '../../../services/compte-service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [],
+  imports: [FormsModule],
   selector: 'app-louagiste-component',
   styleUrl: './louagiste-component.css',
   templateUrl: './louagiste-component.html',
@@ -15,12 +17,15 @@ export class LouagisteComponent implements OnInit, OnDestroy {
   private ligneService = inject(LigneService);
   private sanitizer = inject(DomSanitizer);
   private cdr = inject(ChangeDetectorRef);
+  private compteApi = inject(CompteService);
+  showSuspend = false;
+  motif = '';
 
   demandes: any[] = [];
   lignes: Ligne[] = [];
   statusFilter = 'all';
 
-  selected: any = null;        
+  selected: any = null;
   selectedDoc: any = null;
   selectedLignes: number[] = [];
 
@@ -99,22 +104,42 @@ export class LouagisteComponent implements OnInit, OnDestroy {
   }
 
   ligneLabel(l: Ligne) {
-  const depart = l.stationDepart?.ville;
-  const arrivee = l.villeDestination ?? l.stationArrivee?.ville;
-  return depart && arrivee ? `${depart} → ${arrivee}` : `Ligne ${l.id}`;
-}
+    const depart = l.stationDepart?.ville;
+    const arrivee = l.villeDestination ?? l.stationArrivee?.ville;
+    return depart && arrivee ? `${depart} → ${arrivee}` : `Ligne ${l.id}`;
+  }
 
   // ---------- detail ----------
-  openDemande(d: any) {
+
+openDemande(d: any) {
     this.selected = d;
     this.successMessage = '';
     this.errorMessage = '';
-    this.selectedLignes = [...(d.lignesAutorisees ?? [])]; 
+    this.selectedLignes = [...(d.lignesAutorisees ?? [])];
     this.selectedDoc = null;
     this.libererApercu();
-    const docs = d.documents ?? [];
-    if (docs.length) this.selectDoc(docs[0]);
-  }
+
+    this.compteApi.detailLouagiste(d.id).subscribe({
+        next: details => {
+            this.selected = {
+                ...d,
+                ...details
+            };
+
+            const docs = details.documents ?? [];
+            if (docs.length) {
+                this.selectDoc(docs[0]);
+            }
+
+            this.cdr.detectChanges();
+        },
+        error: () => {
+            this.errorMessage = 'Impossible de charger les détails du louagiste.';
+            this.cdr.detectChanges();
+        }
+    });
+}
+
 
   closeDemande() {
     this.selected = null;
@@ -168,11 +193,52 @@ export class LouagisteComponent implements OnInit, OnDestroy {
         this.successMessage = `${nom} est validé et autorisé sur ${count} ligne(s).`;
         this.saving = false;
         this.closeDemande();
-        this.charger(); 
+        this.charger();
         this.cdr.detectChanges();
       },
       error: err => {
         this.errorMessage = err.error?.message ?? 'La validation a échoué.';
+        this.saving = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  ouvrirSuspension() { this.motif = ''; this.errorMessage = ''; this.showSuspend = true; }
+  fermerSuspension() { this.showSuspend = false; }
+
+  confirmerSuspension() {
+    if (!this.selected || !this.motif.trim()) return;
+    this.saving = true;
+    this.compteApi.suspendre(this.selected.id, this.motif.trim()).subscribe({
+      next: res => {
+        this.successMessage = `Compte suspendu. ${res.reservationsAnnulees ?? 0} réservation(s) annulée(s).`;
+        this.saving = false;
+        this.showSuspend = false;
+        this.closeDemande();
+        this.charger();
+      },
+      error: err => {
+        this.errorMessage = err.error?.message ?? 'La suspension a échoué.';
+        this.saving = false;
+        this.showSuspend = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  reactiverCompte() {
+    if (!this.selected) return;
+    this.saving = true;
+    this.compteApi.reactiver(this.selected.id).subscribe({
+      next: () => {
+        this.successMessage = 'Compte réactivé.';
+        this.saving = false;
+        this.closeDemande();
+        this.charger();
+      },
+      error: err => {
+        this.errorMessage = err.error?.message ?? 'La réactivation a échoué.';
         this.saving = false;
         this.cdr.detectChanges();
       },

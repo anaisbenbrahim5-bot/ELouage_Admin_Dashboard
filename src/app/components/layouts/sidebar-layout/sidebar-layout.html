@@ -9,8 +9,12 @@
       <a routerLink="/louagistes" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span>Louagistes</span>
       </a>
-      <a routerLink="/plannings" routerLinkActive="active" ariaCurrentWhenActive="page">
-        <span>Plannings</span>
+      <a routerLink="/passagers" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span>Passagers</span>
+      </a>
+      <a routerLink="/plaintes" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span>Plaintes</span>
+        @if (plaintesOuvertes > 0) { <span class="nav-badge">{{ plaintesOuvertes }}</span> }
       </a>
       <a routerLink="/stations" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span>Stations</span>

@@ -6,6 +6,8 @@ import { PlanningComponent } from './components/pages/planning-component/plannin
 import { StationComponent } from './components/pages/station-component/station-component';
 import { LoginComponent } from './components/pages/login-component/login-component';
 import { authGuard } from './gaurds/auth-guard';
+import { PassagerComponent } from './components/pages/passager-component/passager-component';
+import { PlainteComponent } from './components/pages/plainte-component/plainte-component';
 
 export const routes: Routes = [
       {path: 'login',component: LoginComponent},
@@ -18,7 +20,9 @@ export const routes: Routes = [
       { path: 'lignes', component: LigneComponent },
       { path: 'stations', component: StationComponent },
       { path: 'louagistes', component: LouagisteComponent },
-      { path: 'plannings', component: PlanningComponent }
+      {path: 'passagers', component : PassagerComponent},
+      { path: 'plannings', component: PlanningComponent },
+      {path : 'plaintes', component:PlainteComponent}
     ]
   },
   { path: '**', redirectTo: 'lignes' }

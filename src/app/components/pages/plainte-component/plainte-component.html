@@ -1,0 +1,141 @@
+<div class="louagistes-page">
+
+  @if (!selected) {
+    <div class="page-heading">
+      <div>
+        <h1>Plaintes</h1>
+        <p>Consultez les plaintes déposées par les passagers après un trajet.</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <span class="stat-label">Plaintes reçues</span>
+        <strong>{{ plaintes.length }}</strong>
+        <small>Total</small>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ouvertes</span>
+        <strong>{{ ouvertesCount }}</strong>
+        <small>Pas encore lues</small>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Lues</span>
+        <strong>{{ luesCount }}</strong>
+        <small>Consultées par l'administration</small>
+      </div>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert error">{{ errorMessage }}</div>
+    }
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <h2>
+          Toutes les plaintes
+          <span class="count-badge">{{ filtered.length }} plaintes</span>
+        </h2>
+        <div class="filter">
+          <label for="statusFilter">Statut</label>
+          <select id="statusFilter" (change)="setFilter($any($event.target).value)">
+            <option value="all">Tous les statuts</option>
+            <option value="OUVERTE">Ouvertes</option>
+            <option value="LUE">Lues</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Référence</th><th>Date</th><th>Type</th><th>Passager</th>
+              <th>Louagiste</th><th>Statut</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading) {
+              <tr><td colspan="7" class="empty-state">Chargement...</td></tr>
+            } @else {
+              @for (p of filtered; track p.id) {
+                <tr>
+                  <td class="name-cell">{{ p.reference }}</td>
+                  <td>{{ p.dateDepot | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ typeLabel(p.type) }}</td>
+                  <td>{{ p.passager?.nom }}</td>
+                  <td>{{ p.louagiste?.nom }}</td>
+                  <td>
+                    <span class="status" [class.open]="p.statut === 'OUVERTE'" [class.read]="p.statut === 'LUE'">
+                      {{ statutLabel(p.statut) }}
+                    </span>
+                  </td>
+                  <td><button type="button" class="link-button" (click)="open(p)">Voir</button></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="7" class="empty-state">Aucune plainte.</td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer"><span>{{ filtered.length }} plaintes affichées</span></div>
+    </div>
+
+  } @else {
+    <button type="button" class="back-link" (click)="close()">← Retour aux plaintes</button>
+
+    <div class="page-heading">
+      <div>
+        <h1>Plainte {{ selected.reference }}</h1>
+        <p>Déposée le {{ selected.dateDepot | date:'dd/MM/yyyy à HH:mm' }}</p>
+      </div>
+      <span class="status" [class.open]="selected.statut === 'OUVERTE'" [class.read]="selected.statut === 'LUE'">
+        {{ statutLabel(selected.statut) }}
+      </span>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert error">{{ errorMessage }}</div>
+    }
+
+    <div class="identity-card">
+      <div class="identity-block">
+        <small>Passager</small>
+        <strong>{{ selected.passager?.nom }}</strong>
+      </div>
+      <div class="identity-block">
+        <small>Louagiste concerné</small>
+        <strong>{{ selected.louagiste?.nom }}</strong>
+        <span>{{ selected.louagiste?.matricule }}</span>
+      </div>
+      <div class="identity-block">
+        <small>Trajet</small>
+        <strong>{{ selected.trajet?.ligne }}</strong>
+        <span>{{ selected.trajet?.date | date:'dd/MM/yyyy' }}</span>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h2 class="section-title">
+        {{ typeLabel(selected.type) }}
+      </h2>
+      <div class="desc-box">{{ selected.description }}</div>
+
+      @if (selected.dateLecture) {
+        <p class="muted" style="margin-top:14px">
+          Lue le {{ selected.dateLecture | date:'dd/MM/yyyy à HH:mm' }}
+        </p>
+      }
+
+      @if (selected.statut === 'OUVERTE') {
+        <div style="margin-top:18px">
+          <button type="button" class="btn-primary" [disabled]="saving" (click)="marquerLue()">
+            {{ saving ? 'Enregistrement...' : 'Marquer comme lue' }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

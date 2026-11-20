@@ -1,223 +1,244 @@
 <div class="louagistes-page">
 
   @if (!selected) {
-    <!-- ========== LIST VIEW ========== -->
-    <div class="page-heading">
-      <div>
-        <h1>Comptes louagistes</h1>
-        <p>Consultez les demandes d'inscription et validez les comptes et leurs lignes autorisées.</p>
+  <!-- ========== LIST VIEW ========== -->
+  <div class="page-heading">
+    <div>
+      <h1>Comptes louagistes</h1>
+      <p>Consultez les demandes d'inscription et validez les comptes et leurs lignes autorisées.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-label">Demandes reçues</span>
+      <strong>{{ demandes.length }}</strong>
+      <small>Total des inscriptions</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">En attente</span>
+      <strong>{{ pendingCount }}</strong>
+      <small>Comptes à examiner</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Comptes validés</span>
+      <strong>{{ validatedCount }}</strong>
+      <small>Accès au réseau autorisé</small>
+    </div>
+  </div>
+
+  @if (successMessage) {
+  <div class="alert success">
+    <strong>Compte validé</strong>
+    <span>{{ successMessage }}</span>
+  </div>
+  }
+  @if (errorMessage) {
+  <div class="alert error">{{ errorMessage }}</div>
+  }
+
+  <div class="table-card">
+    <div class="table-toolbar">
+      <h2>
+        Toutes les demandes
+        <span class="count-badge">{{ filteredDemandes.length }} demandes</span>
+      </h2>
+      <div class="filter">
+        <label for="statusFilter">Statut</label>
+        <select id="statusFilter" (change)="setFilter($any($event.target).value)">
+          <option value="all">Tous les statuts</option>
+          <option value="EN_ATTENTE">En attente</option>
+          <option value="ACTIF">Validé</option>
+          <option value="SUSPENDU">Suspendu</option>
+        </select>
       </div>
     </div>
 
-    <div class="stats">
-      <div class="stat-card">
-        <span class="stat-label">Demandes reçues</span>
-        <strong>{{ demandes.length }}</strong>
-        <small>Total des inscriptions</small>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">En attente</span>
-        <strong>{{ pendingCount }}</strong>
-        <small>Comptes à examiner</small>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Comptes validés</span>
-        <strong>{{ validatedCount }}</strong>
-        <small>Accès au réseau autorisé</small>
-      </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Matricule</th>
+            <th>Téléphone</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading) {
+          <tr>
+            <td colspan="5" class="empty-state">Chargement...</td>
+          </tr>
+          } @else {
+          @for (d of filteredDemandes; track d.id) {
+          <tr>
+            <td class="name-cell">{{ d.prenom }} {{ d.nom }}</td>
+            <td>{{ d.matricule }}</td>
+            <td>{{ d.telephone }}</td>
+            <td>
+              <span class="status" [class.pending]="d.statut === 'EN_ATTENTE'" [class.valid]="d.statut === 'ACTIF'">
+                {{ statutLabel(d.statut) }}
+              </span>
+            </td>
+            <td>
+              <button type="button" class="link-button" (click)="openDemande(d)">Voir</button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="5" class="empty-state">Aucune demande trouvée.</td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
     </div>
 
-    @if (successMessage) {
-      <div class="alert success">
-        <strong>Compte validé</strong>
-        <span>{{ successMessage }}</span>
-      </div>
-    }
-    @if (errorMessage) {
-      <div class="alert error">{{ errorMessage }}</div>
-    }
-
-    <div class="table-card">
-      <div class="table-toolbar">
-        <h2>
-          Toutes les demandes
-          <span class="count-badge">{{ filteredDemandes.length }} demandes</span>
-        </h2>
-        <div class="filter">
-          <label for="statusFilter">Statut</label>
-          <select id="statusFilter" (change)="setFilter($any($event.target).value)">
-            <option value="all">Tous les statuts</option>
-            <option value="EN_ATTENTE">En attente</option>
-            <option value="ACTIF">Validé</option>
-            <option value="SUSPENDU">Suspendu</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Nom</th>
-              <th>Matricule</th>
-              <th>Téléphone</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (loading) {
-              <tr><td colspan="5" class="empty-state">Chargement...</td></tr>
-            } @else {
-              @for (d of filteredDemandes; track d.id) {
-                <tr>
-                  <td class="name-cell">{{ d.prenom }} {{ d.nom }}</td>
-                  <td>{{ d.matricule }}</td>
-                  <td>{{ d.telephone }}</td>
-                  <td>
-                    <span class="status"
-                          [class.pending]="d.statut === 'EN_ATTENTE'"
-                          [class.valid]="d.statut === 'ACTIF'">
-                      {{ statutLabel(d.statut) }}
-                    </span>
-                  </td>
-                  <td>
-                    <button type="button" class="link-button" (click)="openDemande(d)">Voir</button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr><td colspan="5" class="empty-state">Aucune demande trouvée.</td></tr>
-              }
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="table-footer">
-        <span>{{ filteredDemandes.length }} demandes affichées</span>
-      </div>
+    <div class="table-footer">
+      <span>{{ filteredDemandes.length }} demandes affichées</span>
     </div>
+  </div>
 
   } @else {
-    <!-- ========== DETAIL VIEW ========== -->
-    <button type="button" class="back-link" (click)="closeDemande()">← Retour aux comptes louagistes</button>
+  <!-- ========== DETAIL VIEW ========== -->
+  <button type="button" class="back-link" (click)="closeDemande()">← Retour aux comptes louagistes</button>
 
-    <div class="page-heading">
-      <div>
-        <h1>Détail de la demande</h1>
-        <p>Vérifiez les documents puis choisissez les lignes autorisées.</p>
-      </div>
-      <span class="status"
-            [class.pending]="selected.statut === 'EN_ATTENTE'"
-            [class.valid]="selected.statut === 'ACTIF'">
-        {{ statutLabel(selected.statut) }}
-      </span>
+  <div class="page-heading">
+    <div>
+      <h1>Détail de la demande</h1>
+      <p>Vérifiez les documents puis choisissez les lignes autorisées.</p>
     </div>
+    <span class="status" [class.pending]="selected.statut === 'EN_ATTENTE'" [class.valid]="selected.statut === 'ACTIF'">
+      {{ statutLabel(selected.statut) }}
+    </span>
+  </div>
 
-    @if (errorMessage) {
-      <div class="alert error">{{ errorMessage }}</div>
-    }
+  @if (errorMessage) {
+  <div class="alert error">{{ errorMessage }}</div>
+  }
 
-    <div class="identity-card">
-      <div class="identity-block">
-        <strong>{{ selected.prenom }} {{ selected.nom }}</strong>
-        <span>{{ selected.telephone }}</span>
-      </div>
-      <div class="identity-block">
-        <small>E-mail</small>
-        <span>{{ selected.email }}</span>
-      </div>
-      <div class="identity-block">
-        <small>Véhicule · {{ selected.modele }}</small>
-        <span>{{ selected.matricule }}</span>
-      </div>
+  <div class="identity-card">
+    <div class="identity-block">
+      <strong>{{ selected.prenom }} {{ selected.nom }}</strong>
+      <span>{{ selected.telephone }}</span>
     </div>
+    <div class="identity-block">
+      <small>E-mail</small>
+      <span>{{ selected.email }}</span>
+    </div>
+    <div class="identity-block">
+      <small>Véhicule · {{ selected.modele }}</small>
+      <span>{{ selected.matricule }}</span>
+    </div>
+  </div>
 
-    <div class="detail-grid">
-      <!-- Documents -->
-      <div class="table-card">
-        <div class="table-toolbar">
-          <h2>Documents soumis</h2>
-          <span class="muted">{{ selected.documents?.length ?? 0 }} pièces jointes</span>
-        </div>
-
-        <div class="documents">
-          <div class="doc-list">
-            @for (doc of selected.documents; track doc.id) {
-              <button type="button" class="doc-item"
-                      [class.active]="selectedDoc?.id === doc.id"
-                      (click)="selectDoc(doc)">
-                <small>{{ doc.format }}</small>
-                <strong>{{ typeLabel(doc.type) }}</strong>
-                <span>{{ doc.nomOriginal }}</span>
-              </button>
-            }
-          </div>
-
-          <div class="doc-preview">
-            @if (selectedDoc) {
-              <div class="preview-bar">
-                <span>{{ selectedDoc.nomOriginal }}</span>
-                <span>{{ selectedDoc.format }}</span>
-              </div>
-              <div class="preview-body">
-                @if (previewUrl) {
-                  @if (selectedDoc.format === 'PDF') {
-                    <iframe [src]="previewUrl" class="preview-frame"></iframe>
-                  } @else {
-                    <img [src]="previewUrl" class="preview-img" alt="Document" />
-                  }
-                } @else {
-                  <p>Chargement...</p>
-                }
-              </div>
-            }
-          </div>
-        </div>
+  <div class="detail-grid">
+    <!-- Documents -->
+    <div class="table-card">
+      <div class="table-toolbar">
+        <h2>Documents soumis</h2>
+        <span class="muted">{{ selected.documents?.length ?? 0 }} pièces jointes</span>
       </div>
 
-      <!-- Lignes autorisées -->
-      <div class="table-card">
-        <div class="lignes-header">
-          <h2>Lignes autorisées</h2>
-          <p>Sélectionnez les lignes sur lesquelles le louagiste pourra exercer.</p>
-        </div>
-
-        <div class="lignes-list">
-          @for (l of lignes; track l.id) {
-            <label class="ligne-item"
-                   [class.checked]="isChecked(l.id)"
-                   [class.disabled]="selected.statut !== 'EN_ATTENTE'">
-              <input type="checkbox"
-                     [checked]="isChecked(l.id)"
-                     [disabled]="selected.statut !== 'EN_ATTENTE'"
-                     (change)="toggleLigne(l.id)" />
-              <span class="ligne-name">{{ ligneLabel(l) }}</span>
-            </label>
-          } @empty {
-            <p class="muted">Aucune ligne disponible.</p>
+      <div class="documents">
+        <div class="doc-list">
+          @for (doc of selected.documents; track doc.id) {
+          <button type="button" class="doc-item" [class.active]="selectedDoc?.id === doc.id" (click)="selectDoc(doc)">
+            <small>{{ doc.format }}</small>
+            <strong>{{ typeLabel(doc.type) }}</strong>
+            <span>{{ doc.nomOriginal }}</span>
+          </button>
           }
         </div>
 
-        <p class="selection-count">
-          {{ selectedLignes.length }} lignes sélectionnées sur {{ lignes.length }}
-        </p>
-
-        @if (selected.statut === 'EN_ATTENTE') {
-          <div class="info-box">
-            Cochez au moins une ligne avant de valider. Le louagiste pourra ensuite remplir son planning.
+        <div class="doc-preview">
+          @if (selectedDoc) {
+          <div class="preview-bar">
+            <span>{{ selectedDoc.nomOriginal }}</span>
+            <span>{{ selectedDoc.format }}</span>
           </div>
-        }
+          <div class="preview-body">
+            @if (previewUrl) {
+            @if (selectedDoc.format === 'PDF') {
+            <iframe [src]="previewUrl" class="preview-frame"></iframe>
+            } @else {
+            <img [src]="previewUrl" class="preview-img" alt="Document" />
+            }
+            } @else {
+            <p>Chargement...</p>
+            }
+          </div>
+          }
+        </div>
+      </div>
+    </div>
 
-        <button type="button" class="btn-primary full"
-                [disabled]="selected.statut !== 'EN_ATTENTE' || selectedLignes.length === 0 || saving"
-                (click)="validateCompte()">
-          {{ selected.statut === 'EN_ATTENTE'
-              ? (saving ? 'Validation...' : 'Valider le compte')
-              : 'Compte déjà validé' }}
+    <!-- Lignes autorisées -->
+    <div class="table-card">
+      <div class="lignes-header">
+        <h2>Lignes autorisées</h2>
+        <p>Sélectionnez les lignes sur lesquelles le louagiste pourra exercer.</p>
+      </div>
+
+      <div class="lignes-list">
+        @for (l of lignes; track l.id) {
+        <label class="ligne-item" [class.checked]="isChecked(l.id)" [class.disabled]="selected.statut !== 'EN_ATTENTE'">
+          <input type="checkbox" [checked]="isChecked(l.id)" [disabled]="selected.statut !== 'EN_ATTENTE'"
+            (change)="toggleLigne(l.id)" />
+          <span class="ligne-name">{{ ligneLabel(l) }}</span>
+        </label>
+        } @empty {
+        <p class="muted">Aucune ligne disponible.</p>
+        }
+      </div>
+
+      <p class="selection-count">
+        {{ selectedLignes.length }} lignes sélectionnées sur {{ lignes.length }}
+      </p>
+
+      @if (selected.statut === 'EN_ATTENTE') {
+      <div class="info-box">
+        Cochez au moins une ligne avant de valider. Le louagiste pourra ensuite remplir son planning.
+      </div>
+      }
+
+      <button type="button" class="btn-primary full"
+        [disabled]="selected.statut !== 'EN_ATTENTE' || selectedLignes.length === 0 || saving"
+        (click)="validateCompte()">
+        {{ selected.statut === 'EN_ATTENTE'
+        ? (saving ? 'Validation...' : 'Valider le compte')
+        : 'Compte déjà validé' }}
+      </button>
+      @if (selected.statut === 'ACTIF') {
+      <button type="button" class="btn-danger full" style="margin-top:10px" [disabled]="saving"
+        (click)="ouvrirSuspension()">Suspendre le compte</button>
+      }
+      @if (selected.statut === 'SUSPENDU') {
+      <div class="suspension-box" style="margin-top:12px">
+        <strong>Motif de la suspension</strong>{{ selected.motifSuspension || '—' }}
+      </div>
+      <button type="button" class="btn-success full" style="margin-top:10px" [disabled]="saving"
+        (click)="reactiverCompte()">Réactiver le compte</button>
+      }
+    </div>
+  </div>
+  }
+  @if (showSuspend) {
+  <div class="modal-backdrop" (click)="fermerSuspension()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Suspendre {{ selected?.prenom }} {{ selected?.nom }}</h3>
+      <p>Ses réservations à venir seront annulées. Le motif est obligatoire.</p>
+      <textarea [(ngModel)]="motif" maxlength="500"
+        placeholder="Ex. : comportement abusif envers un louagiste"></textarea>
+      <span class="counter">{{ motif.length }}/500</span>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="fermerSuspension()">Annuler</button>
+        <button type="button" class="btn-danger" [disabled]="!motif.trim() || saving" (click)="confirmerSuspension()">
+          {{ saving ? 'Suspension...' : 'Confirmer la suspension' }}
         </button>
       </div>
     </div>
+  </div>
   }
-
 </div>
