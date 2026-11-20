@@ -5,4 +5,5 @@ export interface LigneRequest {
     delegationDestination: string;
     prix: number;
     minimumLouagistes: number;
+    dureeTrajet: number;
 }

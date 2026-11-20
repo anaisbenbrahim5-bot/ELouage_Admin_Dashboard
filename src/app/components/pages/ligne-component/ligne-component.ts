@@ -43,7 +43,8 @@ export class LigneComponent implements OnInit {
       villeDestination: '',
       delegationDestination: '',
       prix: 0,
-      minimumLouagistes: 1
+      minimumLouagistes: 1,
+      dureeTrajet: 0
     };
   }
 
