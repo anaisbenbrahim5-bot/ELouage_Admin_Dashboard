@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 
 @Service()
 export class LouagisteService {
-    private http = inject(HttpClient);
+  private http = inject(HttpClient);
   private base = 'http://localhost:8081/api';
 
   lister() {
@@ -21,5 +21,8 @@ export class LouagisteService {
       `${this.base}/admin/louagistes/${louagisteId}/validation`,
       { ligneIds }
     );
+  }
+  detail(id: number) {
+    return this.http.get<any>(`${this.base}/admin/louagistes/${id}`);
   }
 }

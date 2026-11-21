@@ -1,227 +1,239 @@
 <div class="louagistes-page">
 
   @if (!selected) {
-    <!-- ========== LISTE ========== -->
-    <div class="page-heading">
-      <div>
-        <h1>Comptes passagers</h1>
-        <p>Suivez les passagers inscrits et sanctionnez les comportements abusifs.</p>
-      </div>
+  <!-- ========== LISTE ========== -->
+  <div class="page-heading">
+    <div>
+      <h1>Comptes passagers</h1>
+      <p>Suivez les passagers inscrits et sanctionnez les comportements abusifs.</p>
     </div>
+  </div>
 
-    <div class="stats">
-      <div class="stat-card">
-        <span class="stat-label">Passagers inscrits</span>
-        <strong>{{ passagers.length }}</strong>
-        <small>Total des comptes</small>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Comptes actifs</span>
-        <strong>{{ activeCount }}</strong>
-        <small>Accès autorisé</small>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Comptes suspendus</span>
-        <strong>{{ suspendedCount }}</strong>
-        <small>Accès bloqué</small>
-      </div>
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-label">Passagers inscrits</span>
+      <strong>{{ passagers.length }}</strong>
+      <small>Total des comptes</small>
     </div>
+    <div class="stat-card">
+      <span class="stat-label">Comptes actifs</span>
+      <strong>{{ activeCount }}</strong>
+      <small>Accès autorisé</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Comptes suspendus</span>
+      <strong>{{ suspendedCount }}</strong>
+      <small>Accès bloqué</small>
+    </div>
+  </div>
 
-    @if (successMessage) {
-      <div class="alert success"><span>{{ successMessage }}</span></div>
-    }
-    @if (errorMessage) {
-      <div class="alert error">{{ errorMessage }}</div>
-    }
+  @if (successMessage) {
+  <div class="alert success"><span>{{ successMessage }}</span></div>
+  }
+  @if (errorMessage) {
+  <div class="alert error">{{ errorMessage }}</div>
+  }
 
-    <div class="table-card">
-      <div class="table-toolbar">
-        <h2>
-          Tous les passagers
-          <span class="count-badge">{{ filtered.length }} passagers</span>
-        </h2>
-        <div class="toolbar-filters">
-          <input class="search-input" type="search" placeholder="Rechercher (nom, e-mail)"
-                 [(ngModel)]="recherche" />
-          <div class="filter">
-            <label for="statusFilter">Statut</label>
-            <select id="statusFilter" (change)="setFilter($any($event.target).value)">
-              <option value="all">Tous les statuts</option>
-              <option value="ACTIF">Actif</option>
-              <option value="SUSPENDU">Suspendu</option>
-            </select>
-          </div>
+  <div class="table-card">
+    <div class="table-toolbar">
+      <h2>
+        Tous les passagers
+        <span class="count-badge">{{ filtered.length }} passagers</span>
+      </h2>
+      <div class="toolbar-filters">
+        <input class="search-input" type="search" placeholder="Rechercher (nom, e-mail)" [(ngModel)]="recherche" />
+        <div class="filter">
+          <label for="statusFilter">Statut</label>
+          <select id="statusFilter" (change)="setFilter($any($event.target).value)">
+            <option value="all">Tous les statuts</option>
+            <option value="ACTIF">Actif</option>
+            <option value="SUSPENDU">Suspendu</option>
+          </select>
         </div>
       </div>
+    </div>
 
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>E-mail</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading) {
+          <tr>
+            <td colspan="4" class="empty-state">Chargement...</td>
+          </tr>
+          } @else {
+          @for (p of filtered; track p.id) {
+          <tr>
+            <td class="name-cell">{{ p.prenom }} {{ p.nom }}</td>
+            <td>{{ p.email }}</td>
+            <td>
+              <span class="status" [class.valid]="p.statut === 'ACTIF'" [class.suspended]="p.statut === 'SUSPENDU'">
+                {{ statutLabel(p.statut) }}
+              </span>
+            </td>
+            <td>
+              <button type="button" class="link-button" (click)="openPassager(p)">Voir</button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="4" class="empty-state">Aucun passager trouvé.</td>
+          </tr>
+          }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <span>{{ filtered.length }} passagers affichés</span>
+    </div>
+  </div>
+
+  } @else {
+  <!-- ========== DÉTAIL ========== -->
+  <button type="button" class="back-link" (click)="closePassager()">← Retour aux comptes passagers</button>
+
+  <div class="page-heading">
+    <div>
+      <h1>{{ selected.prenom }} {{ selected.nom }}</h1>
+      <p>Historique des réservations et des plaintes déposées.</p>
+    </div>
+    <span class="status" [class.valid]="selected.statut === 'ACTIF'" [class.suspended]="selected.statut === 'SUSPENDU'">
+      {{ statutLabel(selected.statut) }}
+    </span>
+  </div>
+
+  @if (successMessage) {
+  <div class="alert success"><span>{{ successMessage }}</span></div>
+  }
+  @if (errorMessage) {
+  <div class="alert error">{{ errorMessage }}</div>
+  }
+
+  @if (selected.statut === 'SUSPENDU' && selected.motifSuspension) {
+  <div class="suspension-box">
+    <strong>Motif de la suspension</strong>
+    {{ selected.motifSuspension }}
+  </div>
+  }
+
+  <div class="identity-card">
+    <div class="identity-block">
+      <strong>{{ selected.prenom }} {{ selected.nom }}</strong>
+      <span>{{ selected.telephone }}</span>
+    </div>
+    <div class="identity-block">
+      <small>E-mail</small>
+      <span>{{ selected.email }}</span>
+    </div>
+    <div class="identity-block">
+      @if (selected.statut === 'ACTIF') {
+      <button type="button" class="btn-danger" [disabled]="saving" (click)="ouvrirSuspension()">
+        Suspendre le compte
+      </button>
+      } @else if (selected.statut === 'SUSPENDU') {
+      <button type="button" class="btn-success" [disabled]="saving" (click)="reactiver()">
+        {{ saving ? 'Réactivation...' : 'Réactiver le compte' }}
+      </button>
+      }
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="table-card">
+      <h2 class="section-title">Réservations
+        <span class="count-badge">{{ selected.reservations?.length ?? 0 }}</span>
+      </h2>
       <div class="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>Nom</th>
-              <th>E-mail</th>
+              <th>Réservée le</th>
+              <th>Trajet</th>
+              <th>Place</th>
               <th>Statut</th>
-              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            @if (loading) {
-              <tr><td colspan="4" class="empty-state">Chargement...</td></tr>
-            } @else {
-              @for (p of filtered; track p.id) {
-                <tr>
-                  <td class="name-cell">{{ p.prenom }} {{ p.nom }}</td>
-                  <td>{{ p.email }}</td>
-                  <td>
-                    <span class="status"
-                          [class.valid]="p.statut === 'ACTIF'"
-                          [class.suspended]="p.statut === 'SUSPENDU'">
-                      {{ statutLabel(p.statut) }}
-                    </span>
-                  </td>
-                  <td>
-                    <button type="button" class="link-button" (click)="openPassager(p)">Voir</button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr><td colspan="4" class="empty-state">Aucun passager trouvé.</td></tr>
-              }
+            @for (r of selected.reservations; track r.id) {
+            <tr>
+              <td>{{ r.dateReservation | date:'dd/MM/yyyy' }}</td>
+              <td>{{ r.trajetId ? ('n°' + r.trajetId) : "Liste d'attente" }}</td>
+              <td>{{ r.trajetId ? r.numeroPlace : '—' }}</td>
+              <td><span class="status">{{ reservationLabel(r.statut) }}</span></td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="4" class="empty-state">Aucune réservation.</td>
+            </tr>
             }
           </tbody>
         </table>
       </div>
-
-      <div class="table-footer">
-        <span>{{ filtered.length }} passagers affichés</span>
-      </div>
     </div>
 
-  } @else {
-    <!-- ========== DÉTAIL ========== -->
-    <button type="button" class="back-link" (click)="closePassager()">← Retour aux comptes passagers</button>
-
-    <div class="page-heading">
-      <div>
-        <h1>{{ selected.prenom }} {{ selected.nom }}</h1>
-        <p>Historique des réservations et des plaintes déposées.</p>
-      </div>
-      <span class="status"
-            [class.valid]="selected.statut === 'ACTIF'"
-            [class.suspended]="selected.statut === 'SUSPENDU'">
-        {{ statutLabel(selected.statut) }}
-      </span>
-    </div>
-
-    @if (successMessage) {
-      <div class="alert success"><span>{{ successMessage }}</span></div>
-    }
-    @if (errorMessage) {
-      <div class="alert error">{{ errorMessage }}</div>
-    }
-
-    @if (selected.statut === 'SUSPENDU' && selected.motifSuspension) {
-      <div class="suspension-box">
-        <strong>Motif de la suspension</strong>
-        {{ selected.motifSuspension }}
-      </div>
-    }
-
-    <div class="identity-card">
-      <div class="identity-block">
-        <strong>{{ selected.prenom }} {{ selected.nom }}</strong>
-        <span>{{ selected.telephone }}</span>
-      </div>
-      <div class="identity-block">
-        <small>E-mail</small>
-        <span>{{ selected.email }}</span>
-      </div>
-      <div class="identity-block">
-        @if (selected.statut === 'ACTIF') {
-          <button type="button" class="btn-danger" [disabled]="saving" (click)="ouvrirSuspension()">
-            Suspendre le compte
-          </button>
-        } @else if (selected.statut === 'SUSPENDU') {
-          <button type="button" class="btn-success" [disabled]="saving" (click)="reactiver()">
-            {{ saving ? 'Réactivation...' : 'Réactiver le compte' }}
-          </button>
-        }
+    <div class="table-card">
+      <h2 class="section-title">Plaintes déposées
+        <span class="count-badge">{{ selected.plaintes?.length ?? 0 }}</span>
+      </h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Référence</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of selected.plaintes; track p.reference) {
+            <tr>
+              <td class="name-cell">{{ p.reference }}</td>
+              <td>{{ typePlainteLabel(p.type) }}</td>
+              <td>{{ p.dateDepot | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <span class="status" [class.open]="p.statut !== 'LUE'" [class.read]="p.statut === 'LUE'">
+                  {{ plainteStatutLabel(p.statut) }}
+                </span>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="4" class="empty-state">Aucune plainte.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
       </div>
     </div>
-
-    <div class="stack">
-      <div class="table-card">
-        <h2 class="section-title">Réservations
-          <span class="count-badge">{{ selected.reservations?.length ?? 0 }}</span>
-        </h2>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr><th>Réservée le</th><th>Trajet</th><th>Place</th><th>Statut</th></tr>
-            </thead>
-            <tbody>
-              @for (r of selected.reservations; track r.id) {
-                <tr>
-                  <td>{{ r.dateReservation | date:'dd/MM/yyyy' }}</td>
-                  <td>{{ r.trajetId ? ('n°' + r.trajetId) : "Liste d'attente" }}</td>
-                  <td>{{ r.trajetId ? r.numeroPlace : '—' }}</td>
-                  <td><span class="status">{{ reservationLabel(r.statut) }}</span></td>
-                </tr>
-              } @empty {
-                <tr><td colspan="4" class="empty-state">Aucune réservation.</td></tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="table-card">
-        <h2 class="section-title">Plaintes déposées
-          <span class="count-badge">{{ selected.plaintes?.length ?? 0 }}</span>
-        </h2>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr><th>Référence</th><th>Type</th><th>Date</th><th>Statut</th></tr>
-            </thead>
-            <tbody>
-              @for (p of selected.plaintes; track p.reference) {
-                <tr>
-                  <td class="name-cell">{{ p.reference }}</td>
-                  <td>{{ typePlainteLabel(p.type) }}</td>
-                  <td>{{ p.dateDepot | date:'dd/MM/yyyy HH:mm' }}</td>
-                  <td>
-                    <span class="status" [class.open]="p.statut === 'OUVERTE'" [class.read]="p.statut === 'LUE'">
-                      {{ plainteStatutLabel(p.statut) }}
-                    </span>
-                  </td>
-                </tr>
-              } @empty {
-                <tr><td colspan="4" class="empty-state">Aucune plainte.</td></tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+  </div>
   }
 
   <!-- ========== MODAL SUSPENSION ========== -->
   @if (showSuspend) {
-    <div class="modal-backdrop" (click)="fermerSuspension()">
-      <div class="modal" (click)="$event.stopPropagation()">
-        <h3>Suspendre {{ selected?.prenom }} {{ selected?.nom }}</h3>
-        <p>Ses réservations à venir seront annulées. Le motif est obligatoire.</p>
-        <textarea [(ngModel)]="motif" maxlength="500"
-                  placeholder="Ex. : comportement abusif envers un louagiste"></textarea>
-        <span class="counter">{{ motif.length }}/500</span>
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" (click)="fermerSuspension()">Annuler</button>
-          <button type="button" class="btn-danger"
-                  [disabled]="!motif.trim() || saving" (click)="confirmerSuspension()">
-            {{ saving ? 'Suspension...' : 'Confirmer la suspension' }}
-          </button>
-        </div>
+  <div class="modal-backdrop" (click)="fermerSuspension()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>Suspendre {{ selected?.prenom }} {{ selected?.nom }}</h3>
+      <p>Ses réservations à venir seront annulées. Le motif est obligatoire.</p>
+      <textarea [(ngModel)]="motif" maxlength="500"
+        placeholder="Ex. : comportement abusif envers un louagiste"></textarea>
+      <span class="counter">{{ motif.length }}/500</span>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="fermerSuspension()">Annuler</button>
+        <button type="button" class="btn-danger" [disabled]="!motif.trim() || saving" (click)="confirmerSuspension()">
+          {{ saving ? 'Suspension...' : 'Confirmer la suspension' }}
+        </button>
       </div>
     </div>
+  </div>
   }
 </div>

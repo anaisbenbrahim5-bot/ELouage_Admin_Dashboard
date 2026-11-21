@@ -131,6 +131,12 @@
       <small>Véhicule · {{ selected.modele }}</small>
       <span>{{ selected.matricule }}</span>
     </div>
+    @if (selected.noteMoyenne != null) {
+    <div class="identity-block">
+      <small>Note moyenne</small>
+      <span>{{ selected.noteMoyenne }} / 5</span>
+    </div>
+    } 
   </div>
 
   <div class="detail-grid">

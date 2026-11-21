@@ -139,8 +139,13 @@ export class PassagerComponent implements OnInit {
 
   reservationLabel(s: string) {
     const l: any = {
-      CONFIRMEE: 'Confirmée', PRESENTE: 'Présente', EMBARQUEE: 'Embarquée',
-      ANNULEE: 'Annulée', ABSENT: 'Absent', EN_ATTENTE: "Liste d'attente",
+      CONFIRMEE: 'Confirmée', 
+      PRESENTE: 'Présente', 
+      EMBARQUEE: 'Embarquée',
+      ANNULEE: 'Annulée', 
+      ABSENT: 'Absent', 
+      EN_ATTENTE: "Liste d'attente",
+      PROPOSEE: 'Place proposée',
     };
     return l[s] ?? s;
   }
@@ -154,7 +159,7 @@ export class PassagerComponent implements OnInit {
   }
 
   plainteStatutLabel(s: string) {
-    return s === 'OUVERTE' ? 'Ouverte' : 'Lue';
+    return s === 'LUE' ? 'Lue' : 'Ouverte';
   }
 
   private erreur(err: any, defaut: string): string {
